@@ -2,12 +2,13 @@ A ideia do projeto é capturar os dados da B3 (Bolsa de valores), armazenar os d
 
 Para capturar os dados e envia-los para o S3, utilizaremos o Apache Nifi e o Kafka para controlar as entradas em tempo real e assim teremos maior escalabilidade.
 
+# Configurações
 
 Programas necessários:
 * Docker
 * IDE Python, utilizaremos o vscode no projeto.
 
- # Docker
+## Docker
 Para começarmos o projeto primeiro vamos configurar os containers do Nifi e do Kafka.
 
 Crie um arquivo chamado 'docker-compose.yaml' e vamos colocar as seguintes configurações:
@@ -72,5 +73,23 @@ networks:
 Após salvar o arquivo, abra o terminal:
  - vá até a pasta onde está o arquivo: cd </path/dir>
  - vamos instalar os containers: docker-compose up -d
+ - para validar se o nifi foi instalado corretamente acesso o caminho: http://localhost:8080/nifi/
+
+
+## API B3
+Para obter os dados da bolsa de valores, a própria B3 disponibiliza uma API paga para isso, mas como o intuíto desse artigo é acadêmico, vamos utilizar uma API gratuita.
+Acesse o site https://www.alphavantage.co/
+
+FOTO API_B3
+
+Clique na opção 'GET YOUR FREE API KEY TODAY', preencha as informações solicitadas e anote a key que foi criada:
+
+CADASTRO_API_KEY
+
+Para saber quais informações conseguimos extrair e como extrair, acessar a documentação: https://www.alphavantage.co/support/#api-key
+
+
+
+
 
 
