@@ -1,18 +1,17 @@
-A ideia do projeto é capturar os dados da B3 (Bolsa de valores), armazenar os dados extraído no Storage AWS S3, e em seguida ler essas dados no Amazon Redshift para fazer as analises necessárias;;;;;;;
-
-Para capturar os dados e envia-los para o S3, utilizaremos o Apache Nifi e o Kafka para controlar as entradas em tempo real e assim teremos maior escalabilidade.
-
-# Configurações
-
-Programas necessários:
+A ideia do projeto é que baseado em algumas informações armazenadas em um banco de dados, iremos capturar os dados de uma API que contem valores da B3, após esses valores extraídos vamos armazena-los no Storage AWS S3 e ler com o Amazon Redshift.
+Para esse processo vamos utilizar as seguintes ferramentas:
 * Docker
-* IDE Python, utilizaremos o vscode no projeto.
+* Nifi
+* Kafka
+* Postgree SQL
+* AWS S3
+* AWS Redshift
+* Vscode
 
 ## Docker
-Para começarmos o projeto primeiro vamos configurar os containers do Nifi e do Kafka.
 
-Crie um arquivo chamado 'docker-compose.yaml' e vamos colocar as seguintes configurações:
-
+Para iniciar o projeto, vamos precisar configurar os containers do Kafka, Nifi e Postgree SQL.
+Crie um diretório chamado "projeto_b3" e dentro dele vamos criar um arquivo de texto com o seguinte conteúdo:
 version: "3"
 services:
   zookeeper-nifi:  # the configuration manager
@@ -49,7 +48,6 @@ services:
       - "2181:2181"
     networks:
       - pipeline-data-net
-
   kafka:
     image: wurstmeister/kafka
     hostname: kafka
@@ -64,20 +62,35 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - pipeline-data-net
-    
+      
+  postgres-pipeline:
+    hostname: postgres-pipeline
+    container_name: postgres-pipeline
+    image: postgres
+    shm_size: 4gb
+    environment:
+      POSTGRES_PASSWORD: "Postgres2020!"
+    ports:
+      - "5432:5432"
+    volumes:
+      - /postgres:/var/lib/postgresql/data 
+    networks:
+      - pipeline-data-net
+
 networks:
   pipeline-data-net:
     driver: bridge
 
 
-Após salvar o arquivo, abra o terminal:
- - vá até a pasta onde está o arquivo: cd </path/dir>
- - vamos instalar os containers: docker-compose up -d
- - para validar se o nifi foi instalado corretamente acesso o caminho: http://localhost:8080/nifi/
-
+Salve o arquivo como 'docker-compose.yaml' e feche o arquivo.
+No terminal:
+ - abra o diretório que acabamos de criar: cd </path/dir>
+ - para instalar os containers: docker-compose up -d
+ - aguarde alguns minutos e tente acessar o caminho: http://localhost:8080/nifi/
+ - caso não tenha êxito nos passos anteriores será necessário analisar o log na execução do container.
 
 ## API B3
-Para obter os dados da bolsa de valores, a própria B3 disponibiliza uma API paga para isso, mas como o intuíto desse artigo é acadêmico, vamos utilizar uma API gratuita.
+Agora vamos obter os acessos necessário para extrair dados da bolsa de valores, a própria B3 disponibiliza uma API paga, entretanto como o intuito desse artigo é apenas acadêmico, vamos utilizar uma API gratuita.
 Acesse o site https://www.alphavantage.co/
 
 FOTO API_B3
@@ -88,8 +101,20 @@ CADASTRO_API_KEY
 
 Para saber quais informações conseguimos extrair e como extrair, acessar a documentação: https://www.alphavantage.co/support/#api-key
 
+## Postgree SQL
+Após chegar aqui, precisaremos mapear quais informações vamos buscar na API, para isso utilizaremos o banco de dados PostgreeSQL.
+Acesse o painel do Docker e verifique se nosso container esta em execução
 
+DOCKER EXEMPLO
 
+Como pode ver ele esta em execução, agora abra o terminal e vamos criar nossa tabela com os dados que vamos buscar:
+1. Abra o terminal
+2. Entre no container do postgres: docker exec -it postgres-pipeline bash
+3. Dentro do container, digite: 'psql -U postgres', para acessar o postgres
+4. Agora vamos criar nosso database: 'CREATE DATABASE projeto_b3;'
+5. Conecte ao database: \c projeto_b3;
+6. Crie a tabela para armazenar as informações que vamos buscar: 'create table get_api (ativo varchar, intervalo varchar);'
+7. E insira as informações que deseja buscar na API, no nosso exemplo vamos inserir apenas 2 registros: 'insert into get_api values ('PETR4.SA','5min')'
 
 
 
