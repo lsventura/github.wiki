@@ -114,7 +114,16 @@ Como pode ver ele esta em execução, agora abra o terminal e vamos criar nossa 
 4. Agora vamos criar nosso database: 'CREATE DATABASE projeto_b3;'
 5. Conecte ao database: \c projeto_b3;
 6. Crie a tabela para armazenar as informações que vamos buscar: 'create table get_api (ativo varchar, intervalo varchar);'
-7. E insira as informações que deseja buscar na API, no nosso exemplo vamos inserir apenas 2 registros: 'insert into get_api values ('PETR4.SA','5min')'
+7. E insira as informações que deseja buscar na API, no nosso exemplo vamos inserir apenas 2 registros: 
+7.1.'insert into get_api values ('PETR4.SA','5min');'
+7.2.'insert into get_api values ('IBM','5min');'
 
+
+Com a tabela criada, vamos começar nosso projeto no Nifi.
+
+
+## Nifi
+
+Para acessar o nifi, entre em seu navegador e acesse http://localhost:8080/nifi/
 
 
